@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Flashcards Study Mode</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      background: #f5f5f5;
+      margin: 0;
+    }
+
+    .flashcard {
+      perspective: 1000px;
+      cursor: pointer;
+      margin-top: 20px;
+    }
+
+    .card-inner {
+      position: relative;
+      text-align: center;
+      transition: transform 0.6s;
+      transform-style: preserve-3d;
+    }
+
+    .card-inner.flipped {
+      transform: rotateY(180deg);
+    }
+
+    .card-front, .card-back {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      border-radius: 15px;
+      overflow: hidden;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 10px;
+      font-size: 20px;
+      font-weight: bold;
+      color: #333;
+    }
+
+    .card-front img, .card-back img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;  /* show full image */
+      display: block;
+    }
+
+    .card-back {
+      transform: rotateY(180deg);
+    }
+
+    .controls {
+      margin-top: 20px;
+      display: flex;
+      gap: 15px;
+    }
+
+    button, input[type="color"] {
+      padding: 10px 20px;
+      font-size: 16px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    button {
+      background: #007bff;
+      color: white;
+    }
+
+    button:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+    }
+
+    label {
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <label>
+    Card Background:
+    <input type="color" id="bgColor" value="#ffffff">
+  </label>
+
+  <div class="flashcard" onclick="flipCard()">
+    <div class="card-inner" id="card-inner">
+      <div class="card-front" id="card-front"></div>
+      <div class="card-back" id="card-back"></div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button onclick="prevCard()" id="prevBtn">Previous</button>
+    <button onclick="nextCard()" id="nextBtn">Next</button>
+  </div>
+
+  <script>
+    const cards = [
+      { front: "images/1.png", back: "images/a.png" },
+      { front: "images/2.png", back: "images/b.png" },
+      { front: "images/3.png", back: "images/c.png" },
+      { front: "images/4.png", back: "images/d.png" },
+      { front: "images/5.png", back: "images/e.png" },
+      { front: "images/6.png", back: "images/f.png" },
+      { front: "images/7.png", back: "images/g.png" },
+      { front: "images/8.png", back: "images/h.png" },
+      { front: "images/9.png", back: "images/i.png" },
+      { front: "images/10.png", back: "images/j.png" },
+      { front: "images/11.png", back: "images/k.png" }
+            
+    ];
+
+    let currentCard = 0;
+    let flipped = false;
+
+    const cardFront = document.getElementById("card-front");
+    const cardBack = document.getElementById("card-back");
+    const cardInner = document.getElementById("card-inner");
+    const flashcard = document.querySelector(".flashcard");
+    const bgColorPicker = document.getElementById("bgColor");
+
+    function updateCard() {
+      const front = cards[currentCard].front;
+      const back = cards[currentCard].back;
+
+      // FRONT
+      if (front.match(/\.(jpg|jpeg|png|gif)$/i)) {
+        const img = new Image();
+        img.src = front;
+        img.onload = () => {
+          cardFront.innerHTML = '';
+          cardFront.appendChild(img);
+          adjustCardSize(img);
+        };
+      } else {
+        cardFront.textContent = front;
+        resetCardSize();
+      }
+
+      // BACK
+      if (back.match(/\.(jpg|jpeg|png|gif)$/i)) {
+        const img = new Image();
+        img.src = back;
+        img.onload = () => {
+          cardBack.innerHTML = '';
+          cardBack.appendChild(img);
+          adjustCardSize(img);
+        };
+      } else {
+        cardBack.textContent = back;
+      }
+
+      cardInner.classList.remove("flipped");
+      flipped = false;
+
+      document.getElementById("prevBtn").disabled = currentCard === 0;
+      document.getElementById("nextBtn").disabled = currentCard === cards.length - 1;
+    }
+
+    function adjustCardSize(img) {
+      const maxWidth = window.innerWidth * 0.8;   // use 80% of screen width
+      const maxHeight = window.innerHeight * 0.7; // use 70% of screen height
+
+      let width = img.naturalWidth;
+      let height = img.naturalHeight;
+
+      const ratio = Math.min(maxWidth / width, maxHeight / height);
+
+      width *= ratio;
+      height *= ratio;
+
+      flashcard.style.width = width + "px";
+      flashcard.style.height = height + "px";
+      cardInner.style.width = width + "px";
+      cardInner.style.height = height + "px";
+    }
+
+    function resetCardSize() {
+      flashcard.style.width = "300px";
+      flashcard.style.height = "400px";
+      cardInner.style.width = "300px";
+      cardInner.style.height = "400px";
+    }
+
+    function flipCard() {
+      flipped = !flipped;
+      cardInner.classList.toggle("flipped", flipped);
+    }
+
+    function nextCard() {
+      if (currentCard < cards.length - 1) {
+        currentCard++;
+        updateCard();
+      }
+    }
+
+    function prevCard() {
+      if (currentCard > 0) {
+        currentCard--;
+        updateCard();
+      }
+    }
+
+    // change background color
+    bgColorPicker.addEventListener("input", () => {
+      cardFront.style.background = bgColorPicker.value;
+      cardBack.style.background = bgColorPicker.value;
+    });
+
+    // adjust card if window resized
+    window.addEventListener("resize", () => {
+      const frontImg = cardFront.querySelector("img");
+      if (frontImg) adjustCardSize(frontImg);
+    });
+
+    updateCard();
+  </script>
+
+</body>
+</html>
+
